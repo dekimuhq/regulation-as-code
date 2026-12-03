@@ -29,6 +29,9 @@ const LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/";
 const UUID_NS = "c120ee55-98df-5140-b539-cf95423da834";
 
 // ── UUIDv5 (RFC 4122 §4.3) over node:crypto SHA-1 ───────────────────────────
+// SHA-1 is not a security choice here: UUIDv5 is defined over SHA-1 (RFC 9562
+// §5.5), and OSCAL's uuid datatype accepts only v4 or v5, so a SHA-256 v8 UUID
+// would fail validation. These are stable identifiers, not integrity checks.
 export function uuidv5(name, ns = UUID_NS) {
   const nsBytes = Buffer.from(ns.replace(/-/g, ""), "hex");
   const h = createHash("sha1").update(nsBytes).update(Buffer.from(name, "utf8")).digest();
