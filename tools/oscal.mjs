@@ -43,13 +43,18 @@ export function uuidv5(name, ns = UUID_NS) {
 }
 
 // ── Manifest extraction from profiles/<id>/v1.md section 2.2 ────────────────
-// The literal manifest is a plain object literal inside a ```ts fence. It is
-// repo-controlled data; it is evaluated in an empty vm context (no globals, no
-// I/O) after the TS type annotation is stripped.
-export function extractManifest(profileMd) {
+// The manifest is a plain object literal inside a ```ts fence, evaluated in a
+// fresh vm context after the TS type annotation is stripped. node:vm is NOT a
+// security boundary: run this only on repo-controlled profiles (the same trust
+// as running this script). The literal is serialised to a JSON string inside
+// the context, under the timeout, so no context object, getter or method ever
+// reaches host code. Not exported on purpose: never point it at untrusted input.
+function extractManifest(profileMd) {
   const m = profileMd.match(/const\s+\w+\s*:\s*SourceManifest\s*=\s*(\{[\s\S]*?\n\});/);
   if (!m) return null;
-  return runInNewContext(`(${m[1]})`, Object.create(null), { timeout: 1000 });
+  const json = runInNewContext(`JSON.stringify((${m[1]}))`, Object.create(null), { timeout: 1000 });
+  if (typeof json !== "string") throw new Error("SourceManifest literal did not serialise to JSON");
+  return JSON.parse(json);
 }
 
 // ── Human-readable rendering of predicates (a rendering of profile content) ─
@@ -181,12 +186,14 @@ export function buildCatalog({ manifest, citations, doc, sourcePath }) {
   }
 
   const catalog = {
-    uuid: uuidv5(`catalog:${profile}`),
+    uuid: "", // per-instance, set below from the content
     metadata: {
       title: `Regulation-as-Code profile "${profile}" — obligations`,
       "last-modified": lastModified,
       version: manifest.version,
       "oscal-version": OSCAL_VERSION,
+      // Stable identity across revisions; the root uuid identifies this instance.
+      "document-ids": [{ scheme: `${NS}/profile`, identifier: profile }],
       props: [
         { name: "profile-id", ns: NS, value: profile },
         { name: "profile-version", ns: NS, value: manifest.version },
@@ -205,6 +212,11 @@ export function buildCatalog({ manifest, citations, doc, sourcePath }) {
     groups,
   };
   if (resources.length) catalog["back-matter"] = { resources };
+  // Root uuid = this instance: UUIDv5 over the profile id + SHA-256 of the
+  // content (uuid blank), so it changes exactly when the content changes and
+  // stays reproducible. Stable identity is metadata.document-ids.
+  const digest = createHash("sha256").update(JSON.stringify({ catalog })).digest("hex");
+  catalog.uuid = uuidv5(`catalog:${profile}:${digest}`);
   return { catalog };
 }
 
@@ -221,6 +233,7 @@ async function generate() {
     try { md = await readFile(join(ROOT, sourcePath), "utf8"); } catch { continue; }
     const manifest = extractManifest(md);
     if (!manifest) throw new Error(`${sourcePath}: no "const X: SourceManifest = {...};" literal found`);
+    if (manifest.id !== d) throw new Error(`${sourcePath}: manifest id "${manifest.id}" must equal its directory name "${d}"`);
     const cat = buildCatalog({ manifest, citations, doc: `${manifest.id}-v1`, sourcePath });
     out.set(`${OUT_DIR}/${manifest.id}.catalog.json`, serialize(cat));
   }

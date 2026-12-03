@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
@@ -34,6 +36,7 @@ jobs:
         run: |
           node tools/lib/schema-mini.smoke.mjs
           node tools/lib/checks.smoke.mjs
+          node tools/oscal.smoke.mjs
 
       - name: Validate vectors, citations and links
         run: node tools/validate.mjs

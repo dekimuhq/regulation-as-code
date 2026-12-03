@@ -1,11 +1,17 @@
 {
   "catalog": {
-    "uuid": "9654edbd-7bec-546a-9ead-cfe787a19873",
+    "uuid": "8b6b61fb-e831-549e-8b52-2a9a0c439a26",
     "metadata": {
       "title": "Regulation-as-Code profile \"gdpr\" — obligations",
       "last-modified": "2026-06-19T00:00:00Z",
       "version": "1.3.0",
       "oscal-version": "1.1.3",
+      "document-ids": [
+        {
+          "scheme": "https://github.com/dekimuhq/regulation-as-code/ns/oscal/profile",
+          "identifier": "gdpr"
+        }
+      ],
       "props": [
         {
           "name": "profile-id",
