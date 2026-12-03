@@ -37,3 +37,46 @@ jobs:
 
       - name: Validate vectors, citations and links
         run: node tools/validate.mjs
+
+      # Regenerates exports/oscal/*.json in memory; fails if a committed export
+      # differs from what the profile produces.
+      - name: OSCAL export drift check
+        run: node tools/oscal.mjs --check
+
+  oscal-trestle:
+    name: OSCAL validation (compliance-trestle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install compliance-trestle
+        run: pip install compliance-trestle==5.2.1
+
+      # `trestle import` validates the document against the OSCAL models on the
+      # way in and exits non-zero if it is not valid OSCAL.
+      - name: Validate every exports/oscal/*.json
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(exports/oscal/*.json)
+          [ "${#files[@]}" -gt 0 ] || { echo "::error::no exports/oscal/*.json found"; exit 1; }
+          work="$(mktemp -d)"
+          root="$PWD"
+          cd "$work"
+          trestle init
+          for f in "${files[@]}"; do
+            name="$(basename "$f" .json)"
+            trestle import -f "$root/$f" -o "$name"
+          done
+          trestle validate -a

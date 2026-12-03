@@ -9,6 +9,19 @@ node tools/validate.mjs
 Exits 0 when clean; prints every failure and exits 1 otherwise. CI runs the two
 smokes first (`tools/lib/*.smoke.mjs`), then the validator.
 
+## OSCAL export
+
+```sh
+node tools/oscal.mjs           # write exports/oscal/<profile>.catalog.json
+node tools/oscal.mjs --check   # exit 1 if a committed export differs from the profile
+```
+
+Zero dependencies. Re-shapes each `profiles/<id>/v1.md` manifest plus its
+`profiles/citations.json` rows into one OSCAL 1.1.3 catalog. Output is
+deterministic (UUIDv5 ids, fixed key order, no wall-clock). CI runs `--check`
+in the structural job and validates the JSON with `compliance-trestle` in a
+separate job. Structural export only, not a conformance claim.
+
 ## What it checks — three families
 
 1. **Vectors** — every `conformance/vectors/*.json` validates against

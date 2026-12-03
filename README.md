@@ -68,6 +68,25 @@ with the same fact true but no such receipt, it is **`missing`**. When the fact
 is `false`, `appliesWhen` is false and the obligation is **`not-applicable`** —
 excluded from the honest coverage denominator.
 
+## OSCAL export
+
+Each profile can be exported as an [OSCAL](https://pages.nist.gov/OSCAL/) 1.1.3
+catalog, so its obligations load into OSCAL-aware GRC tooling:
+
+```sh
+node tools/oscal.mjs           # writes exports/oscal/<profile>.catalog.json
+node tools/oscal.mjs --check   # fails if the committed export drifted from the profile
+```
+
+The export is **structural**: one control per obligation, the obligation id in
+`props`, the applicability/requirement summary and remediation text in `parts`,
+and the profile's citations as `back-matter` resources. It carries no judgement
+about any organisation and is **not a conformance claim** (RaC remains
+OSCAL-adjacent; see [`crossmap/oscal.md`](crossmap/oscal.md)). CI validates every
+export with `compliance-trestle`. The export inherits the profile's licence
+(CC0 1.0). Zero npm dependencies; the generator is
+[`tools/oscal.mjs`](tools/oscal.mjs).
+
 ## License & governance
 
 - **License:** [CC0 1.0](LICENSE) — the spec text is dedicated to the public domain.

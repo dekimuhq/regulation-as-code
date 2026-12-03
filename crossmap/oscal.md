@@ -105,9 +105,10 @@ The boundaries of the claims in this file, stated plainly:
 - **RaC is OSCAL-adjacent — not OSCAL.** It draws on the same idea (compliance a
   machine can reason about) but is a distinct grammar with a different subject and
   a different evidence model.
-- **RaC does not claim OSCAL-schema conformance.** A RaC artifact is **not** a
-  valid OSCAL document, and nothing here asserts that it validates against the
-  OSCAL JSON/XML/YAML schema. The crossmap in §1 is an approximate, one-way
+- **RaC does not claim OSCAL-schema conformance.** A RaC manifest or receipt is
+  **not** an OSCAL document. The separate structural catalog export under
+  `exports/oscal/` (see the README) is generated OSCAL that CI checks with
+  `compliance-trestle`; that proves it parses and validates, nothing more. The crossmap in §1 is an approximate, one-way
   orientation aid, not a guarantee of interchange. RaC is **not a substitute for
   OSCAL**.
 - **RaC complements OSCAL — it rides alongside it, it does not replace it.** For
