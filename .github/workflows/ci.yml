@@ -77,6 +77,8 @@ jobs:
           trestle init
           for f in "${files[@]}"; do
             name="$(basename "$f" .json)"
+            # trestle reads a dot in the model name as a file path (gdpr.catalog → ENOTDIR).
+            name="${name//./-}"
             trestle import -f "$root/$f" -o "$name"
           done
           trestle validate -a
