@@ -34,6 +34,7 @@ project, not part of this repository. Maintained by Dekimu.
 
 - [profiles/gdpr/v1.md](profiles/gdpr/v1.md): GDPR reference profile (8 obligations) proving the grammar on a real regulation.
 - [crossmap/oscal.md](crossmap/oscal.md): OSCAL concept crossmap and the EU-obligation gap.
+- [tools/oscal.mjs](tools/oscal.mjs): zero-dependency generator for the OSCAL catalog export (`exports/oscal/<profile>.catalog.json`); `--check` detects drift.
 - [conformance/assertions.md](conformance/assertions.md): executable conformance vectors and the conformance contract.
 
 ## Project meta
